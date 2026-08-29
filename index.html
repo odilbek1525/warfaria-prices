@@ -103,6 +103,21 @@ for(let i=1;i<=ROWS;i++){
   body.appendChild(tr);
 }
 
+fetch('prices.json')
+  .then(response => response.json())
+  .then(data => {
+    data.forEach(item => {
+      const name = document.querySelector(`[data-key="name-${item.id}"]`);
+      const price1 = document.querySelector(`[data-key="price1-${item.id}"]`);
+      const price2 = document.querySelector(`[data-key="price2-${item.id}"]`);
+
+      if (name) name.value = item.name || '';
+      if (price1) price1.value = item.price1 || '';
+      if (price2) price2.value = item.price2 || '';
+    });
+  })
+  .catch(error => console.error('Ошибка загрузки prices.json:', error));
+  
 function allInputs(){
   return [...document.querySelectorAll('input[data-key]')];
 }
