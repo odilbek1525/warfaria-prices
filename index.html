@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warfaria Prices</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0b1220;color:#e8eef7}
+header{padding:24px 30px;background:#111b2e;border-bottom:1px solid #263653;position:sticky;top:0;z-index:10}
+h1{margin:0 0 7px;font-size:28px}
+.subtitle{color:#8fa4c3}
+.container{max-width:1250px;margin:24px auto;padding:0 18px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+button{border:0;border-radius:8px;padding:11px 16px;background:#2d6cdf;color:white;font-weight:bold;cursor:pointer}
+button:hover{opacity:.88}
+button.secondary{background:#263653}
+.table-wrap{background:#111b2e;border:1px solid #263653;border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{background:#17243a;color:#9fb2cf;text-align:left;padding:12px;border-bottom:1px solid #263653;position:sticky;top:0}
+td{padding:7px 9px;border-bottom:1px solid #1c2940}
+tr:hover td{background:#142039}
+.num{width:70px;color:#7389aa;text-align:center}
+input{width:100%;padding:9px 10px;border:1px solid #30415f;border-radius:7px;background:#0c1525;color:#fff;outline:none}
+input:focus{border-color:#4d8dff;box-shadow:0 0 0 2px #2d6cdf33}
+.price{max-width:230px}
+.save{margin-left:auto}
+.stats{margin:0 0 14px;color:#8fa4c3}
+@media(max-width:700px){header{padding:18px}.container{padding:0 10px}h1{font-size:23px}}
+
+.scroll-buttons{
+  position:fixed;
+  right:25px;
+  bottom:25px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  z-index:100;
+}
+
+.scroll-buttons button{
+  width:45px;
+  height:45px;
+  padding:0;
+  border-radius:10px;
+  background:#2d6cdf;
+  color:white;
+  font-size:24px;
+  font-weight:bold;
+  box-shadow:0 4px 12px #0006;
+}
+
+.scroll-buttons button:hover{
+  background:#3d7df0;
+  transform:scale(1.05);
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧮 Warfaria Prices</h1>
+  <!-- <div class="subtitle">2100 позиций • название предмета • начальная цена • вторичная цена</div> -->
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <!-- <button onclick="saveData()">💾 Сохранить</button> -->
+    <!-- <button class="secondary" onclick="loadData()">↻ Загрузить</button> -->
+    <!-- <button class="secondary" onclick="clearData()">Очистить</button> -->
+    <!-- <button class="secondary" onclick="exportData()">Экспорт JSON</button> -->
+    <input id="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Поиск по предметам..." oninput="filterRows()" style="max-width:280px">
+  </div>
+  <div class="stats" id="stats">Показано 2100 из 2100</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">№</th>
+          <th>Название предмета</th>
+          <th>Первоначальная цена</th>
+          <th>Вторичная цена</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const ROWS = 2100;
+const body = document.getElementById('tableBody');
+
+for(let i=1;i<=ROWS;i++){
+  const tr=document.createElement('tr');
+  tr.dataset.row=i;
+  tr.innerHTML=`
+    <td class="num">${i}</td>
+    <td><input data-key="name-${i}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Название предмета"></td>
+    <td><input class="price" data-key="price1-${i}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="text" inputmode="decimal" placeholder="Цена"></td>
+    <td><input class="price" data-key="price2-${i}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="text" inputmode="decimal" placeholder="Цена"></td>
+  `;
+  body.appendChild(tr);
+}
+
+function allInputs(){
+  return [...document.querySelectorAll('input[data-key]')];
+}
+
+function saveData(){
+  const data={};
+  allInputs().forEach(x=>data[x.dataset.key]=x.value);
+  localStorage.setItem('mineprice2100',JSON.stringify(data));
+  alert('Данные сохранены в браузере.');
+}
+
+function loadData(){
+  const raw=localStorage.getItem('mineprice2100');
+  if(!raw){alert('Сохранённых данных пока нет.');return}
+  const data=JSON.parse(raw);
+  allInputs().forEach(x=>x.value=data[x.dataset.key]||'');
+  alert('Данные загружены.');
+}
+
+function clearData(){
+  allInputs().forEach(x=>x.value='');
+  localStorage.removeItem('mineprice2100');
+}
+
+function exportData(){
+  const data=[];
+  for(let i=1;i<=ROWS;i++){
+    data.push({
+      number:i,
+      name:document.querySelector(`[data-key="name-${i}"]`).value,
+      price1:document.querySelector(`[data-key="price1-${i}"]`).value,
+      price2:document.querySelector(`[data-key="price2-${i}"]`).value
+    });
+  }
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mineprice-2100.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function filterRows(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  let shown=0;
+  document.querySelectorAll('#tableBody tr').forEach(tr=>{
+    const name=tr.querySelector('[data-key^="name-"]').value.toLowerCase();
+    const visible=!q||name.includes(q);
+    tr.style.display=visible?'':'none';
+    if(visible)shown++;
+  });
+  document.getElementById('stats').textContent=`Показано ${shown} из ${ROWS}`;
+}
+</script>
+
+<!-- Кнопки прокрутки -->
+<div class="scroll-buttons">
+  <button onclick="scrollToTop()" title="Наверх">↑</button>
+  <button onclick="scrollToBottom()" title="Вниз">↓</button>
+</div>
+
+<script>
+function scrollToTop(){
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+
+function scrollToBottom(){
+  window.scrollTo({
+    top: document.documentElement.scrollHeight,
+    behavior: 'smooth'
+  });
+}
+
+allInputs().forEach(input => {
+  input.addEventListener('input', () => {
+    const data = {};
+    allInputs().forEach(x => data[x.dataset.key] = x.value);
+    localStorage.setItem('warfariaPrices', JSON.stringify(data));
+  });
+});
+
+function loadData(){
+  const raw = localStorage.getItem('warfariaPrices');
+  if(!raw) return;
+
+  const data = JSON.parse(raw);
+  allInputs().forEach(x => {
+    x.value = data[x.dataset.key] || '';
+  });
+}
+loadData();
+
+const EDITABLE = true; /* true / false разрешение на изменения */ 
+
+allInputs().forEach(input => {
+    input.disabled = !EDITABLE;
+});
+
+document.getElementById('search').disabled = false;
+</script>
+</body>
+</html>
