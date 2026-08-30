@@ -238,17 +238,6 @@ allInputs().forEach(input => {
   });
 });
 
-function loadData(){
-  const raw = localStorage.getItem('warfariaPrices');
-  if(!raw) return;
-
-  const data = JSON.parse(raw);
-  allInputs().forEach(x => {
-    x.value = data[x.dataset.key] || '';
-  });
-}
-loadData();
-
 const EDITABLE = true; /* true / false разрешение на изменения */ 
 
 allInputs().forEach(input => {
