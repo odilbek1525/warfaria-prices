@@ -64,6 +64,7 @@ input:focus{border-color:#4d8dff;box-shadow:0 0 0 2px #2d6cdf33}
 
 <div class="container">
   <div class="toolbar">
+    <button onclick="login()">🔐 Войти</button>
     <!-- <button onclick="saveData()">💾 Сохранить</button> -->
     <!-- <button class="secondary" onclick="loadData()">↻ Загрузить</button> -->
     <!-- <button class="secondary" onclick="clearData()">Очистить</button> -->
@@ -242,13 +243,34 @@ allInputs().forEach(input => {
   });
 });
 
-const EDITABLE = true; /* true / false разрешение на изменения */ 
+async function login() {
+  const email = prompt("Email:");
+  const password = prompt("Пароль:");
 
-allInputs().forEach(input => {
-    input.disabled = !EDITABLE;
-});
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
 
-document.getElementById('search').disabled = false;
+  if (error) {
+    alert("Неверный email или пароль");
+    return;
+  }
+
+  checkAdmin();
+}
+
+async function checkAdmin() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  const isAdmin = user?.email === "odilbek07102008@gmail.com";
+
+  allInputs().forEach(input => {
+    input.disabled = !isAdmin;
+  });
+}
+
+checkAdmin();
 </script>
 </body>
 </html>
