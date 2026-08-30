@@ -87,7 +87,18 @@ input:focus{border-color:#4d8dff;box-shadow:0 0 0 2px #2d6cdf33}
   </div>
 </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
+  const SUPABASE_URL = "https://amjemuxrygwnybklscjk.supabase.co";
+const SUPABASE_KEY = 'sb_publishable_vuf321-ydhndf4JEP5F3UQ_3j3YaC8Y';
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const ROWS = 2100;
 const body = document.getElementById('tableBody');
 
