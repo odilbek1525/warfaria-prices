@@ -94,7 +94,7 @@ input:focus{border-color:#4d8dff;box-shadow:0 0 0 2px #2d6cdf33}
 const SUPABASE_URL = 'https://amjemuxrygwnybklscjk.supabase.co';
 const SUPABASE_KEY = "sb_publishable_vuf321-ydhndf4JEP5F3UQ_3j3YaC8Y";
 
-const supabase = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
@@ -114,20 +114,28 @@ for(let i=1;i<=ROWS;i++){
   body.appendChild(tr);
 }
 
-fetch('prices.json')
-  .then(response => response.json())
-  .then(data => {
-    data.forEach(item => {
-      const name = document.querySelector(`[data-key="name-${item.id}"]`);
-      const price1 = document.querySelector(`[data-key="price1-${item.id}"]`);
-      const price2 = document.querySelector(`[data-key="price2-${item.id}"]`);
+async function loadPrices() {
+  const { data, error } = await supabaseClient
+    .from('prices')
+    .select('*');
 
-      if (name) name.value = item.name || '';
-      if (price1) price1.value = item.price1 || '';
-      if (price2) price2.value = item.price2 || '';
-    });
-  })
-  .catch(error => console.error('Ошибка загрузки prices.json:', error));
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  data.forEach(item => {
+    const name = document.querySelector(`[data-key="name-${item.id}"]`);
+    const price1 = document.querySelector(`[data-key="price1-${item.id}"]`);
+    const price2 = document.querySelector(`[data-key="price2-${item.id}"]`);
+
+    if (name) name.value = item.name || '';
+    if (price1) price1.value = item.price1 || '';
+    if (price2) price2.value = item.price2 || '';
+  });
+}
+
+loadPrices();
   
 function allInputs(){
   return [...document.querySelectorAll('input[data-key]')];
@@ -206,10 +214,27 @@ function scrollToBottom(){
 }
 
 allInputs().forEach(input => {
-  input.addEventListener('input', () => {
-    const data = {};
-    allInputs().forEach(x => data[x.dataset.key] = x.value);
-    localStorage.setItem('warfariaPrices', JSON.stringify(data));
+  input.addEventListener('change', async () => {
+    const key = input.dataset.key;
+    const [field, id] = key.split('-');
+
+    const row = {
+      id: Number(id)
+    };
+
+    const name = document.querySelector(`[data-key="name-${id}"]`).value;
+    const price1 = document.querySelector(`[data-key="price1-${id}"]`).value;
+    const price2 = document.querySelector(`[data-key="price2-${id}"]`).value;
+
+    row.name = name;
+    row.price1 = price1;
+    row.price2 = price2;
+
+    const { error } = await supabaseClient
+      .from('prices')
+      .upsert(row);
+
+    if (error) console.error('Ошибка сохранения:', error);
   });
 });
 
